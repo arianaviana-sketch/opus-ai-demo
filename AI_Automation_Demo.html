@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPUS AI — Painel de Automação</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent-primary: #58a6ff;
+            --accent-success: #3fb950;
+            --accent-warning: #d29922;
+            --accent-error: #f85149;
+            --accent-info: #79c0ff;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-info) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            margin-bottom: 2px;
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .header-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid var(--accent-success);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--accent-success);
+            font-weight: 500;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-success);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .kpi-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .kpi-trend {
+            font-size: 1.25rem;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-subtext {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        /* Automation Cards Grid */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .module-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-info));
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .module-card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-6px);
+        }
+
+        .module-card:hover::before {
+            opacity: 1;
+        }
+
+        .module-card.expanded {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .module-icon-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .module-icon {
+            font-size: 2rem;
+        }
+
+        .module-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.active {
+            background: rgba(63, 185, 80, 0.15);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+        }
+
+        .status-badge.setup {
+            background: rgba(210, 153, 34, 0.15);
+            color: var(--accent-warning);
+            border: 1px solid var(--accent-warning);
+        }
+
+        .status-badge.pending {
+            background: rgba(139, 148, 158, 0.15);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-badge.active .status-dot {
+            background: var(--accent-success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .module-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .module-metric {
+            background: var(--bg-tertiary);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .module-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tool-tag {
+            display: inline-block;
+            background: rgba(88, 166, 255, 0.1);
+            color: var(--accent-info);
+            padding: 0.35rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        /* Expanded Card Details */
+        .module-details {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .module-card.expanded .module-details {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .detail-value.progress {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-info));
+            border-radius: 3px;
+            transition: width 0.4s ease-out;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-info);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-secondary);
+        }
+
+        /* Timeline */
+        .timeline-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .timeline-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            opacity: 0;
+            animation: slideInLeft 0.5s ease-out forwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(5) { animation-delay: 0.5s; }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            margin-top: 0.35rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 6px rgba(88, 166, 255, 0.1);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .timeline-message {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .module-card.expanded {
+                grid-column: auto;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .filter-controls {
+                width: 100%;
+            }
+
+            .filter-btn {
+                flex: 1;
+                min-width: 80px;
+            }
+        }
+
+        /* Scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon">⚙️</span>
+                    <span>OPUS AI</span>
+                </div>
+                <div class="header-text">
+                    <h1>Painel de Automação</h1>
+                    <p>Restaurante O Manel</p>
+                </div>
+            </div>
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                <span>Em Tempo Real</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Horas Poupadas Este Mês</div>
+                    <div class="kpi-trend">↑</div>
+                </div>
+                <div class="kpi-value">47h</div>
+                <div class="kpi-subtext">+12% vs. mês anterior</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Tarefas Automatizadas</div>
+                    <div class="kpi-trend">✓</div>
+                </div>
+                <div class="kpi-value">312</div>
+                <div class="kpi-subtext">Este mês</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Custo Poupado</div>
+                    <div class="kpi-trend">💰</div>
+                </div>
+                <div class="kpi-value">€2,340</div>
+                <div class="kpi-subtext">Em mão de obra</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div class="kpi-title">Satisfação</div>
+                    <div class="kpi-trend">⭐</div>
+                </div>
+                <div class="kpi-value">94%</div>
+                <div class="kpi-subtext">Feedback de clientes</div>
+            </div>
+        </div>
+
+        <!-- Section: Automation Modules -->
+        <div>
+            <div class="section-title">
+                <span class="section-title-icon">🤖</span>
+                <span>Módulos de Automação</span>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="filter-controls">
+                <button class="filter-btn active" onclick="filterModules('all')">Todos</button>
+                <button class="filter-btn" onclick="filterModules('active')">Activos</button>
+                <button class="filter-btn" onclick="filterModules('setup')">Em Setup</button>
+                <button class="filter-btn" onclick="filterModules('pending')">Pendentes</button>
+            </div>
+
+            <!-- Modules Grid -->
+            <div class="modules-grid" id="modulesGrid">
+                <!-- Modules will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Timeline Section -->
+        <div class="timeline-section">
+            <div class="section-title">
+                <span class="section-title-icon">📋</span>
+                <span>Atividade Recente</span>
+            </div>
+            <div class="timeline-items" id="timeline">
+                <!-- Timeline items will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modules Data
+        const modules = [
+            {
+                id: 1,
+                title: 'Atendimento ao Cliente',
+                icon: '💬',
+                status: 'active',
+                description: 'AI chatbot WhatsApp para respostas automáticas',
+                metric: '142 conversas este mês',
+                tools: ['Claude API', 'Twilio', 'WhatsApp'],
+                details: {
+                    conversations: '142',
+                    satisfaction: '96%',
+                    avgTime: '2.3min',
+                    costSaved: '€340'
+                }
+            },
+            {
+                id: 2,
+                title: 'Gestão de Reservas',
+                icon: '📅',
+                status: 'active',
+                description: 'Automação de booking e confirmações',
+                metric: '89 reservas processadas',
+                tools: ['Cal.com', 'n8n', 'Email'],
+                details: {
+                    reservations: '89',
+                    automated: '100%',
+                    avgTime: '1.2min',
+                    costSaved: '€445'
+                }
+            },
+            {
+                id: 3,
+                title: 'Facturas & Pagamentos',
+                icon: '💳',
+                status: 'active',
+                description: 'Geração e envio automático de facturas',
+                metric: '67 facturas emitidas',
+                tools: ['InvoiceXpress', 'n8n', 'Stripe'],
+                details: {
+                    invoices: '67',
+                    automated: '100%',
+                    avgTime: '0.5min',
+                    costSaved: '€560'
+                }
+            },
+            {
+                id: 4,
+                title: 'Email Marketing',
+                icon: '📧',
+                status: 'active',
+                description: 'Campanhas automáticas baseadas em comportamento',
+                metric: '2,400 emails enviados',
+                tools: ['Resend', 'Claude API', 'Segment'],
+                details: {
+                    emails: '2,400',
+                    openRate: '38%',
+                    clickRate: '12%',
+                    costSaved: '€385'
+                }
+            },
+            {
+                id: 5,
+                title: 'Social Media',
+                icon: '📱',
+                status: 'setup',
+                description: 'Geração e publicação automática de conteúdo',
+                metric: 'Configuração 80%',
+                tools: ['Claude API', 'Buffer', 'Instagram'],
+                details: {
+                    progress: 80,
+                    remaining: 'Integração Instagram',
+                    eta: '2 dias',
+                    estimatedSavings: '€280'
+                }
+            },
+            {
+                id: 6,
+                title: 'Relatórios',
+                icon: '📊',
+                status: 'active',
+                description: 'Relatórios semanais de negócio automáticos',
+                metric: '4 relatórios gerados',
+                tools: ['Claude API', 'Google Sheets', 'PDF Export'],
+                details: {
+                    reports: '4',
+                    frequency: 'Semanal',
+                    avgTime: '3.5min',
+                    costSaved: '€210'
+                }
+            },
+            {
+                id: 7,
+                title: 'Inventário',
+                icon: '📦',
+                status: 'pending',
+                description: 'Alertas automáticos de stock baixo',
+                metric: 'Aguarda integração POS',
+                tools: ['n8n', 'Webhook', 'POS'],
+                details: {
+                    progress: 0,
+                    blocker: 'Integração API POS',
+                    eta: '4-5 dias',
+                    estimatedSavings: '€520'
+                }
+            },
+            {
+                id: 8,
+                title: 'RH & Turnos',
+                icon: '👥',
+                status: 'setup',
+                description: 'Gestão automática de horários e turnos',
+                metric: 'Configuração 45%',
+                tools: ['Cal.com', 'Google Sheets', 'Slack'],
+                details: {
+                    progress: 45,
+                    remaining: 'Integração Slack notificações',
+                    eta: '3 dias',
+                    estimatedSavings: '€600'
+                }
+            }
+        ];
+
+        // Timeline Data
+        const timelineEvents = [
+            { time: 'Há 5min', message: '✓ Reserva de mesa confirmada automaticamente (19:30, 4 pax)' },
+            { time: 'Há 12min', message: '💬 FAQ respondido por AI: "Têm opções vegetarianas?"' },
+            { time: 'Há 28min', message: '💰 Factura #2847 emitida e enviada para cliente' },
+            { time: 'Há 45min', message: '📧 Campanha "Terça da Semana" enviada a 340 clientes' },
+            { time: 'Há 1h', message: '📋 Relatório semanal gerado e salvo em Google Drive' }
+        ];
+
+        // Render Modules
+        function renderModules(filter = 'all') {
+            const grid = document.getElementById('modulesGrid');
+            grid.innerHTML = '';
+
+            modules
+                .filter(m => filter === 'all' || m.status === filter)
+                .forEach(module => {
+                    const card = document.createElement('div');
+                    card.className = `module-card`;
+                    card.dataset.status = module.status;
+
+                    const toolsHtml = module.tools.map(t => `<span class="tool-tag">${t}</span>`).join('');
+
+                    let detailsHtml = '';
+                    if (module.status === 'active') {
+                        detailsHtml = `
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <div class="detail-label">Processamentos</div>
+                                    <div class="detail-value">${module.details.conversations || module.details.reservations || module.details.invoices || module.details.emails || module.details.reports}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Taxa de Sucesso</div>
+                                    <div class="detail-value">${module.details.automated || module.details.satisfaction || module.details.openRate || '—'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Tempo Médio</div>
+                                    <div class="detail-value">${module.details.avgTime || module.details.frequency || '—'}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Poupança Este Mês</div>
+                                    <div class="detail-value" style="color: var(--accent-success);">€${module.details.costSaved.replace('€', '')}</div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (module.status === 'setup') {
+                        detailsHtml = `
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <div class="detail-label">Progresso</div>
+                                    <div class="detail-value progress">${module.details.progress}%</div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: ${module.details.progress}%"></div>
+                                    </div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">A Fazer</div>
+                                    <div class="detail-value">${module.details.remaining}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">ETA</div>
+                                    <div class="detail-value">${module.details.eta}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Poupança Estimada</div>
+                                    <div class="detail-value" style="color: var(--accent-success);">${module.details.estimatedSavings}</div>
+                                </div>
+                            </div>
+                        `;
+                    } else if (module.status === 'pending') {
+                        detailsHtml = `
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <div class="detail-label">Bloqueador</div>
+                                    <div class="detail-value">${module.details.blocker}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">ETA</div>
+                                    <div class="detail-value">${module.details.eta}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Poupança Esperada</div>
+                                    <div class="detail-value" style="color: var(--accent-success);">${module.details.estimatedSavings}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const statusClass = module.status === 'active' ? 'active' : module.status === 'setup' ? 'setup' : 'pending';
+                    const statusText = module.status === 'active' ? 'Activo' : module.status === 'setup' ? 'Em Setup' : 'Pendente';
+
+                    card.innerHTML = `
+                        <div class="module-header">
+                            <div class="module-icon-title">
+                                <div class="module-icon">${module.icon}</div>
+                                <div>
+                                    <div class="module-title">${module.title}</div>
+                                    <span class="status-badge ${statusClass}">
+                                        <span class="status-dot"></span>
+                                        ${statusText}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="module-description">${module.description}</div>
+                        <div class="module-metric">
+                            <div class="metric-label">Atividade</div>
+                            <div class="metric-value">${module.metric}</div>
+                        </div>
+                        <div class="module-tools">${toolsHtml}</div>
+                        <div class="module-details">
+                            ${detailsHtml}
+                            <div class="action-buttons">
+                                <button class="btn btn-primary">Ver Logs</button>
+                                <button class="btn btn-secondary">Configurar</button>
+                            </div>
+                        </div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        const allCards = document.querySelectorAll('.module-card');
+                        allCards.forEach(c => c.classList.remove('expanded'));
+                        card.classList.add('expanded');
+                        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    });
+
+                    grid.appendChild(card);
+                });
+        }
+
+        // Render Timeline
+        function renderTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = timelineEvents
+                .map(event => `
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-time">${event.time}</div>
+                            <div class="timeline-message">${event.message}</div>
+                        </div>
+                    </div>
+                `)
+                .join('');
+        }
+
+        // Filter Function
+        function filterModules(status) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderModules(status);
+        }
+
+        // Initialize
+        renderModules();
+        renderTimeline();
+    </script>
+</body>
+</html>
